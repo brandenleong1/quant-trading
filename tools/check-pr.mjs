@@ -75,13 +75,19 @@ export function checkPr({ title = null, body = null, author = '', branch = null,
 }
 
 /**
- * A merged commit: the PR title, a blank line, then the PR's URL and nothing else (as the PR bot writes it). For a
+ * A merged commit: the PR title, a blank line, then the PR's URL and nothing else (as tools/merge-pr.sh writes it),
+ * or the PR title and ` (#N)` alone (as GitHub's Merge button does). For a
  * rebase merge there's no such commit: the PR's own commits land as they are, so this isn't asked.
  */
 export function checkCommit(message, config = loadConfig(), { serverUrl = process.env.GITHUB_SERVER_URL || 'https://github.com', repo = process.env.GITHUB_REPOSITORY || '' } = {}) {
 	const report = { errors: [], warnings: [], notes: [] };
 	const [subject, blank, ...rest] = message.replace(/\s+$/, '').split('\n');
-	if (/ \(#\d+\)$/.test(subject)) report.errors.push('Commit: drop the " (#N)" GitHub appends to the title; the PR\'s URL goes in the body.');
+	const fromButton = / \(#\d+\)$/.test(subject);
+	if (fromButton && blank === undefined) {
+		checkTitle(subject.replace(/ \(#\d+\)$/, ''), report, config);
+		return report;
+	}
+	if (fromButton) report.errors.push('Commit: drop the " (#N)" GitHub appends to the title; the PR\'s URL goes in the body.');
 	checkTitle(subject.replace(/ \(#\d+\)$/, ''), report, config);
 	const body = rest.join('\n').trim();
 	if (blank !== undefined && blank.trim() !== '') report.errors.push('Commit: leave a blank line after the title.');

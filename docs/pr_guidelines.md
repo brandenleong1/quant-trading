@@ -84,7 +84,7 @@ what you have locally) that touches the same files, and base the new branch on t
 `main`. One chain of PRs is better than several parallel ones off `main` that conflict with each other.
 
 - **A stacked PR waits** for the PR below it. Merging it first would merge it into that branch, not into `main`.
-- **When the PR below merges**, `tools/merge-pr.sh` deletes its branch, and GitHub moves the stacked PR to `main`.
+- **When the PR below merges**, GitHub deletes its branch and moves the stacked PR to `main`.
   Rebuild the rest of the chain on the new `main`:
   1. Replay each PR's own commits onto the new base: `git rebase --onto origin/<new base> <old base sha> <branch>`.
   2. Check each makes the same changes: `git diff <new base> <new head>` against `git diff <old base> <old head>`.
@@ -211,18 +211,15 @@ Better:
 
 ## Commit Messages
 
-What lands on `main` is one commit per PR: the PR title, then a blank line, then the PR's URL:
+What lands on `main` is one commit per PR, its subject the PR title, with a link to the PR. GitHub's Merge button
+writes:
 
 ```
-[Docs] Feature: Add the PR Guidelines
-
-https://github.com/brandenleong1/quant-trading/pull/12
+[Docs] Feature: Add the PR Guidelines (#12)
 ```
 
-- **Subject:** the PR title, exactly, without the ` (#12)` GitHub appends (the link replaces it).
-- **Body:** only the PR's URL. Context, changes, and testing live in the PR.
-
-`tools/merge-pr.sh` writes it ([Merging](#merging)). To check a commit:
+`tools/merge-pr.sh 12` puts the link in the body instead: the title, a blank line, then the PR's URL. Either is fine.
+Add nothing else: context, changes, and testing live in the PR. To check a commit:
 `git log -1 --format=%B | node tools/check-pr.mjs --commit`.
 
 **Commits on your branch** are squashed away, so write them however helps you. Using the same title format makes the
@@ -230,15 +227,13 @@ PR easier to review.
 
 ## Merging
 
-There's no PR bot, and nobody else can approve the maintainer's PRs, so the maintainer merges with their admin bypass:
+The maintainer merges with GitHub's **Squash and merge** button, or `tools/merge-pr.sh <n>`, once satisfied with the PR.
 
-```sh
-tools/merge-pr.sh <n> --admin
-```
-
-It refuses until `precommit` and `pr-policy` have passed on the head (`ruleset.requiredChecks`), since the bypass would
-otherwise skip them. It also refuses a bad title, and a head that moved since it looked. Don't use GitHub's Merge
-button: it writes a different commit message.
+GitHub allows it only when `precommit` and `pr-policy` have passed on the head and the branch is up to date with `main`
+(press "Update branch" if it isn't). Nobody can bypass that, the maintainer included. No approval is required
+(`merge.approvals` is 0), since GitHub doesn't let people approve their own PRs: raise it to 1 when there's a second
+maintainer. After changing `.github/pr-automation.json` or `.github/rulesets/`, apply it with
+`tools/github-setup.sh OWNER/REPO`.
 
 ## Before Merging
 

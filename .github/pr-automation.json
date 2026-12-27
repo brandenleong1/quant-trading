@@ -35,6 +35,9 @@
 		],
 		"message": "look like credentials, private keys, or generated data. Never add them; rotate any keys that were pushed. Market data stays out of this public repository."
 	},
+	"merge": {
+		"approvals": 0
+	},
 	"rebuild": {
 		"enabled": false
 	},
