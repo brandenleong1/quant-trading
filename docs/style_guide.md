@@ -4,8 +4,9 @@ Code is read far more often than it's written. Write for the next reader: clear 
 easy to change. A trading system has a second reason: code that's hard to read hides lookahead, unit mix-ups, and
 orders nobody meant to send.
 
-This guide is about structure, not formatting. Formatting and import order belong to `ruff format` and `ruff check`
-for Python, and to `.clang-format` for C++ once `cpp/` has code.
+This guide is about structure, not formatting. For Python, layout belongs to `yapf`
+(`.style.yapf`: spaces around `=` in named arguments and defaults), and quotes (single) and import order to
+`ruff check`. For C++ it's `.clang-format`, once `cpp/` has code.
 
 **Python is the default language** for research, backtests, strategies, orchestration, and the broker adapter, at the
 version `pyproject.toml` pins. The examples use type hints, `X | None`, and dataclasses. **C++17 is for measured hot

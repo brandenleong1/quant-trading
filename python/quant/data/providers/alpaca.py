@@ -21,7 +21,7 @@ ADJUSTMENTS = (Adjustment.RAW, Adjustment.ALL)
 
 
 def connect(key_id: str, secret_key: str) -> StockHistoricalDataClient:
-    return StockHistoricalDataClient(api_key=key_id, secret_key=secret_key)
+    return StockHistoricalDataClient(api_key = key_id, secret_key = secret_key)
 
 
 def daily_bars(client: StockHistoricalDataClient, request: DailyRequest, feed: str) -> Snapshot:
@@ -32,26 +32,26 @@ def daily_bars(client: StockHistoricalDataClient, request: DailyRequest, feed: s
     tables = {}
     for adjustment in ADJUSTMENTS:
         bars_request = StockBarsRequest(
-            symbol_or_symbols=list(request.symbols),
-            timeframe=TimeFrame.Day,
-            start=start,
-            end=end,
-            adjustment=adjustment,
-            feed=DataFeed(feed),
+            symbol_or_symbols = list(request.symbols),
+            timeframe = TimeFrame.Day,
+            start = start,
+            end = end,
+            adjustment = adjustment,
+            feed = DataFeed(feed),
         )
         tables[adjustment.value] = _bars(client, bars_request, request)
     query = {
-        "symbols": list(request.symbols),
-        "timeframe": "1Day",
-        "start": start.isoformat(),
-        "end": end.isoformat(),
-        "feed": feed,
-        "adjustments": [adjustment.value for adjustment in ADJUSTMENTS],
+        'symbols': list(request.symbols),
+        'timeframe': '1Day',
+        'start': start.isoformat(),
+        'end': end.isoformat(),
+        'feed': feed,
+        'adjustments': [adjustment.value for adjustment in ADJUSTMENTS],
     }
-    return Snapshot(source="alpaca", dataset="daily", query=query, tables=tables, time_column="timestamp")
+    return Snapshot(source = 'alpaca', dataset = 'daily', query = query, tables = tables, time_column = 'timestamp')
 
 
 def _bars(client: StockHistoricalDataClient, bars_request: StockBarsRequest, request: DailyRequest) -> pd.DataFrame:
     bars = client.get_stock_bars(bars_request).df.reset_index()
-    check_every_symbol(bars, request, f"alpaca ({bars_request.adjustment.value})")
+    check_every_symbol(bars, request, f'alpaca ({bars_request.adjustment.value})')
     return bars
