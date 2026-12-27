@@ -66,7 +66,7 @@
 				"method": { "enum": ["squash", "merge", "rebase"], "default": "squash", "description": "How the bot merges. squash and merge commits get the guideline message (title, blank line, PR URL); rebase keeps the PR's commits." },
 				"status": { "type": "string", "default": "pr-bot", "description": "The commit status the bot keeps on each PR's head. `<status>-update` marks the default branch's commits it brought the PRs up to date with." },
 				"requiredChecks": { "type": "array", "items": { "type": "string" }, "default": ["precommit", "pr-policy"], "description": "Check-run (job) or status names that must pass on the head before the bot merges." },
-				"approvals": { "type": "integer", "minimum": 1, "maximum": 10, "default": 1 },
+				"approvals": { "type": "integer", "minimum": 0, "maximum": 10, "default": 1, "description": "0 for a repository with one maintainer, who can't approve their own PRs (without the PR bot)." },
 				"ciApprovals": { "type": "integer", "minimum": 1, "maximum": 10, "default": 2, "description": "For PRs that change `ciPaths`: a PR's own workflows run from its files, so it could weaken what checks it." },
 				"ciPaths": { "type": "array", "items": { "type": "string" }, "default": ["^\\.github/", "^tools/(pr-bot|pr-config|check-pr|same-changes|restack|screenshot-comment|png|pages|run-tests)\\.mjs$", "^tools/(github-setup|merge-pr)\\.sh$"], "description": "Also never rebuilt by the bot." },
 				"approverAssociations": { "type": "array", "items": { "type": "string" }, "default": ["OWNER", "MEMBER", "COLLABORATOR"], "description": "Review author_association values that count as write access." },

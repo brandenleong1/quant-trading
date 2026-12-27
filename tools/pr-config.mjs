@@ -189,7 +189,7 @@ const RULES = {
 	'merge.method': (v) => oneOf(v, ['squash', 'merge', 'rebase']),
 	'merge.status': (v) => match(v, PATTERNS.check, 'a status name'),
 	'merge.requiredChecks[]': (v) => match(v, PATTERNS.check, 'a check name'),
-	'merge.approvals': (v) => range(v, 1, 10),
+	'merge.approvals': (v) => range(v, 0, 10),
 	'merge.ciApprovals': (v) => range(v, 1, 10),
 	'merge.ciPaths[]': regex,
 	'merge.approverAssociations[]': (v) => match(v, PATTERNS.association, 'an author_association'),
@@ -449,7 +449,9 @@ function mainRuleset(ruleset, config) {
 	ruleset.rules = ruleset.rules.flatMap((rule) => {
 		if (rule.type === 'required_linear_history' && method === 'merge') return [];
 		if (rule.type === 'pull_request') {
-			rule.parameters = { ...rule.parameters, required_approving_review_count: approvals, allowed_merge_methods: [method] };
+			// With no approvals required (one maintainer), nobody could approve the last push either.
+			const lastPush = approvals > 0 && rule.parameters.require_last_push_approval;
+			rule.parameters = { ...rule.parameters, required_approving_review_count: approvals, require_last_push_approval: lastPush, allowed_merge_methods: [method] };
 		}
 		if (rule.type === 'required_status_checks') {
 			if (!config.ruleset.requiredChecks.length) return [];
