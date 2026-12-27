@@ -1,0 +1,4 @@
+# Alpaca paper sessions. Keys live in the OS keyring, never in this file.
+broker:
+  name: alpaca
+  mode: paper

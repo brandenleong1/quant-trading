@@ -1,0 +1,43 @@
+[build-system]
+# setuptools until cpp/ has code; then switch to scikit-build-core with pybind11.
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quant-trading"
+version = "0.0.1"
+description = "Systematic trading research and Alpaca paper execution"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9",
+    "ruff>=0.8",
+]
+
+[tool.setuptools.packages.find]
+where = ["python"]
+include = ["quant*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["python", "scripts", "tests"]
+
+[tool.ruff.format]
+exclude = ["docs/**"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--import-mode=importlib"]
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+extraPaths = ["python"]
+reportMissingModuleSource = false

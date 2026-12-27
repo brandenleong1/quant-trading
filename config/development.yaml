@@ -1,0 +1,3 @@
+# Local research runs. Never put secrets here.
+data_dir: data
+universe: [SPY, QQQ, IWM, TLT, GLD]
