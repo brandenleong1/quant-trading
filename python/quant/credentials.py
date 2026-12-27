@@ -14,34 +14,34 @@ from dataclasses import dataclass, field
 import secretstorage
 from secretstorage.exceptions import SecretStorageException
 
-ALPACA_PAPER_SERVICE = "alpaca-paper"
-TIINGO_SERVICE = "tiingo"
+ALPACA_PAPER_SERVICE = 'alpaca-paper'
+TIINGO_SERVICE = 'tiingo'
 
 
 class MissingCredential(Exception):
     pass
 
 
-@dataclass(frozen=True)
+@dataclass(frozen = True)
 class AlpacaCredentials:
-    key_id: str = field(repr=False)
-    secret_key: str = field(repr=False)
+    key_id: str = field(repr = False)
+    secret_key: str = field(repr = False)
 
 
 def alpaca_paper_credentials() -> AlpacaCredentials:
     return AlpacaCredentials(
-        key_id=_secret(ALPACA_PAPER_SERVICE, "key-id"),
-        secret_key=_secret(ALPACA_PAPER_SERVICE, "secret"),
+        key_id = _secret(ALPACA_PAPER_SERVICE, 'key-id'),
+        secret_key = _secret(ALPACA_PAPER_SERVICE, 'secret'),
     )
 
 
 def tiingo_api_key() -> str:
-    return _secret(TIINGO_SERVICE, "api-key")
+    return _secret(TIINGO_SERVICE, 'api-key')
 
 
 def _secret(service: str, name: str) -> str:
     try:
-        value = _lookup({"service": service, "name": name})
+        value = _lookup({'service': service, 'name': name})
     except SecretStorageException as error:
         raise MissingCredential(
             f"can't read {service} {name} from the keyring ({error}); "
@@ -49,7 +49,7 @@ def _secret(service: str, name: str) -> str:
         ) from error
     if not value:
         raise MissingCredential(
-            f"no {service} {name} in the keyring; store it with: "
+            f'no {service} {name} in the keyring; store it with: '
             f'secret-tool store --label="{service} {name}" service {service} name {name}'
         )
     return value

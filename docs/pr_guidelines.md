@@ -9,8 +9,8 @@ sets each rule is named in brackets, e.g. (`title.areas`). The tools and workflo
 `dotfiles` repository (`github/`), without its PR bot: this repository has one maintainer, who merges by hand
 ([Merging](#merging)).
 
-**Run every check locally, for every push.** CI runs only what is cheap and safe to run on every PR: ruff and the unit
-tests. Before merging, and again after every push that changes what the PR does, run all the checks yourself, fix what
+**Run every check locally, for every push.** CI runs only what is cheap and safe to run on every PR: yapf, ruff, and the
+unit tests. Before merging, and again after every push that changes what the PR does, run all the checks yourself, fix what
 fails, and report the results for that exact commit in the Testing section ([Testing](#testing)).
 
 ## Title
@@ -131,7 +131,7 @@ You run the checks CI doesn't, locally, for every PR and every push or edit that
 
 ```sh
 git fetch origin && git rebase origin/main             # test what will land
-ruff format --check . && ruff check . && pytest        # every check
+yapf -dr . && ruff check . && pytest                  # every check
 node tools/check-pr.mjs --title "<your PR title>" --branch "$(git branch --show-current)"
 git rev-parse --short HEAD                             # the "Tested at" SHA
 ```

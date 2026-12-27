@@ -47,15 +47,15 @@ More docs:
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
-pip install -e ".[dev]"            # the package, plus ruff and pytest
-ruff format . && ruff check .      # formatting and lint
+pip install -e ".[dev]"            # the package, plus yapf, ruff, and pytest
+yapf -ir . && ruff check --fix .   # formatting, then lint and quotes
 pytest                             # every test
 node tools/check-pr.mjs --title "..." --branch "$(git branch --show-current)"   # a PR title and branch name
 python scripts/download_data.py    # new raw snapshots from Alpaca and Tiingo (keys in the keyring)
 pytest -m live                     # the tests against the real providers (keys in the keyring)
 ```
 
-CI (`.github/workflows/precommit.yml`) runs ruff and pytest on every PR, with no secrets and no data; anything that
+CI (`.github/workflows/precommit.yml`) runs yapf, ruff, and pytest on every PR, with no secrets and no data; anything that
 needs data or the keyring is a local check, reported in the PR.
 
 Scripts in `scripts/` add their commands here as they land. Downloads and live tests need the keys, so they run on
@@ -78,7 +78,7 @@ the experiment machine, not in CI or on a machine without a keyring.
   `[Execution]`, `[Experiment]`, `[Build]`, `[CI]`, `[Docs]`, `[Test]`, and `[Deps]`), then Context / Changes /
   Testing. It becomes the commit subject on `main`. For an experiment, the conclusion
   goes in Context. Keep personal paths and private data out.
-- **Run every check locally, for every PR and every push to one:** `ruff format --check .`, `ruff check .`, and
+- **Run every check locally, for every PR and every push to one:** `yapf -dr .`, `ruff check .`, and
   `pytest`. Fix failures first, then update the Testing section for that exact head: `Tested at <sha>` and each
   check's result ("skipped: <why>" when it can't run).
 - **Tests:** add one with most changes: it fails without the change and passes with it. Signals and backtests also get

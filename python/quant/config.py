@@ -10,11 +10,11 @@ from pathlib import Path
 
 import yaml
 
-FEEDS = ("sip", "iex")
-_SYMBOL = re.compile(r"^[A-Z][A-Z.]{0,9}$")
+FEEDS = ('sip', 'iex')
+_SYMBOL = re.compile(r'^[A-Z][A-Z.]{0,9}$')
 
 
-@dataclass(frozen=True)
+@dataclass(frozen = True)
 class AlpacaSettings:
     start: date
     feed: str  # "sip": every exchange; "iex": one exchange's share of the volume
@@ -24,12 +24,12 @@ class AlpacaSettings:
             raise ValueError(f"download.alpaca.feed must be one of {', '.join(FEEDS)}, got {self.feed!r}")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen = True)
 class TiingoSettings:
     start: date
 
 
-@dataclass(frozen=True)
+@dataclass(frozen = True)
 class Settings:
     data_dir: Path
     universe: tuple[str, ...]
@@ -38,16 +38,16 @@ class Settings:
 
     def __post_init__(self) -> None:
         if not self.universe:
-            raise ValueError("universe must list at least one symbol")
+            raise ValueError('universe must list at least one symbol')
         for symbol in self.universe:
             if not _SYMBOL.match(symbol):
-                raise ValueError(f"universe symbols are upper-case tickers like SPY, got {symbol!r}")
+                raise ValueError(f'universe symbols are upper-case tickers like SPY, got {symbol!r}')
         if len(set(self.universe)) != len(self.universe):
-            raise ValueError(f"universe lists a symbol twice: {list(self.universe)}")
+            raise ValueError(f'universe lists a symbol twice: {list(self.universe)}')
 
     @property
     def raw_dir(self) -> Path:
-        return self.data_dir / "raw"
+        return self.data_dir / 'raw'
 
 
 def load_settings(path: Path, root: Path) -> Settings:
@@ -56,28 +56,28 @@ def load_settings(path: Path, root: Path) -> Settings:
     try:
         return _parse(document, root)
     except ValueError as error:
-        raise ValueError(f"{path}: {error}") from error
+        raise ValueError(f'{path}: {error}') from error
 
 
 def _parse(document: dict, root: Path) -> Settings:
-    download = _value(document, "download", dict)
-    alpaca = _value(download, "alpaca", dict, at="download.")
-    tiingo = _value(download, "tiingo", dict, at="download.")
+    download = _value(document, 'download', dict)
+    alpaca = _value(download, 'alpaca', dict, at = 'download.')
+    tiingo = _value(download, 'tiingo', dict, at = 'download.')
     return Settings(
-        data_dir=root / _value(document, "data_dir", str),
-        universe=tuple(_value(document, "universe", list)),
-        alpaca=AlpacaSettings(
-            start=_value(alpaca, "start", date, at="download.alpaca."),
-            feed=_value(alpaca, "feed", str, at="download.alpaca."),
+        data_dir = root / _value(document, 'data_dir', str),
+        universe = tuple(_value(document, 'universe', list)),
+        alpaca = AlpacaSettings(
+            start = _value(alpaca, 'start', date, at = 'download.alpaca.'),
+            feed = _value(alpaca, 'feed', str, at = 'download.alpaca.'),
         ),
-        tiingo=TiingoSettings(start=_value(tiingo, "start", date, at="download.tiingo.")),
+        tiingo = TiingoSettings(start = _value(tiingo, 'start', date, at = 'download.tiingo.')),
     )
 
 
-def _value(section: dict, key: str, kind: type, at: str = ""):
+def _value(section: dict, key: str, kind: type, at: str = ''):
     if key not in section:
-        raise ValueError(f"{at}{key} is missing")
+        raise ValueError(f'{at}{key} is missing')
     value = section[key]
     if not isinstance(value, kind):
-        raise ValueError(f"{at}{key} must be a {kind.__name__}, got {value!r}")
+        raise ValueError(f'{at}{key} must be a {kind.__name__}, got {value!r}')
     return value

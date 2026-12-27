@@ -23,6 +23,7 @@ dependencies = [
 dev = [
     "pytest>=9",
     "ruff>=0.8",
+    "yapf>=0.43,<0.44",
 ]
 
 [tool.setuptools.packages.find]
@@ -34,11 +35,11 @@ line-length = 120
 target-version = "py312"
 src = ["python", "scripts", "tests"]
 
-[tool.ruff.format]
-exclude = ["docs/**"]
-
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "B"]
+select = ["E", "F", "W", "I", "UP", "B", "Q"]
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
