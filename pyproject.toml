@@ -12,11 +12,11 @@ requires-python = ">=3.12"
 dependencies = [
     "alpaca-py>=0.45",
     "duckdb>=2.0",
-    "keyring>=25.7",
     "pandas>=3.1",
     "pyarrow>=27",
     "pyyaml>=6.0",
     "requests>=2.34",
+    "secretstorage>=3.3",
 ]
 
 [project.optional-dependencies]

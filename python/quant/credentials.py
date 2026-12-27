@@ -1,17 +1,18 @@
 """Keys for the data providers and the broker, read from the OS keyring, never from a file in the repository.
 
 The keyring is the freedesktop Secret Service (KWallet or GNOME Keyring). An entry is found by its `service` and
-`username` attributes, so those names matter. Store each key once, on the machine that runs the experiments:
+`name` attributes, so those must match. Store each key once, on the machine that runs the experiments:
 
-    secret-tool store --label="Alpaca paper key ID" service alpaca-paper username key-id
-    secret-tool store --label="Alpaca paper secret" service alpaca-paper username secret
-    secret-tool store --label="Tiingo API key" service tiingo username api-key
+    secret-tool store --label="Alpaca paper key ID" service alpaca-paper name key-id
+    secret-tool store --label="Alpaca paper secret" service alpaca-paper name secret
+    secret-tool store --label="Tiingo API key" service tiingo name api-key
 """
 
+from contextlib import closing
 from dataclasses import dataclass, field
 
-import keyring
-from keyring.errors import KeyringError
+import secretstorage
+from secretstorage.exceptions import SecretStorageException
 
 ALPACA_PAPER_SERVICE = "alpaca-paper"
 TIINGO_SERVICE = "tiingo"
@@ -38,17 +39,28 @@ def tiingo_api_key() -> str:
     return _secret(TIINGO_SERVICE, "api-key")
 
 
-def _secret(service: str, username: str) -> str:
+def _secret(service: str, name: str) -> str:
     try:
-        value = keyring.get_password(service, username)
-    except KeyringError as error:
+        value = _lookup({"service": service, "name": name})
+    except SecretStorageException as error:
         raise MissingCredential(
-            f"can't read {service} {username} from the keyring ({error}); "
-            "is a Secret Service (KWallet or GNOME Keyring) running?"
+            f"can't read {service} {name} from the keyring ({error}); "
+            "is a Secret Service (KWallet or GNOME Keyring) running and unlocked?"
         ) from error
     if not value:
         raise MissingCredential(
-            f"no {service} {username} in the keyring; store it with: "
-            f'secret-tool store --label="{service} {username}" service {service} username {username}'
+            f"no {service} {name} in the keyring; store it with: "
+            f'secret-tool store --label="{service} {name}" service {service} name {name}'
         )
     return value
+
+
+def _lookup(attributes: dict[str, str]) -> str | None:
+    """The secret of the first entry with these attributes, or None. Asks the user to unlock the keyring if needed."""
+    with closing(secretstorage.dbus_init()) as connection:
+        entry = next(iter(secretstorage.search_items(connection, attributes)), None)
+        if entry is None:
+            return None
+        if entry.is_locked():
+            entry.unlock()  # if the user dismisses the prompt, get_secret raises LockedException
+        return entry.get_secret().decode()

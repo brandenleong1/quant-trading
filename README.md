@@ -16,9 +16,9 @@ Downloads run on the machine with the keys. Store them once in the OS keyring (K
 Secret Service; on KDE Plasma, turn on the Secret Service in the KDE Wallet settings), then download:
 
 ```sh
-secret-tool store --label="Alpaca paper key ID" service alpaca-paper username key-id
-secret-tool store --label="Alpaca paper secret" service alpaca-paper username secret
-secret-tool store --label="Tiingo API key" service tiingo username api-key
+secret-tool store --label="Alpaca paper key ID" service alpaca-paper name key-id
+secret-tool store --label="Alpaca paper secret" service alpaca-paper name secret
+secret-tool store --label="Tiingo API key" service tiingo name api-key
 python scripts/download_data.py
 ```
 
