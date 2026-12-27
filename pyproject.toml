@@ -9,7 +9,15 @@ version = "0.0.1"
 description = "Systematic trading research and Alpaca paper execution"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "alpaca-py>=0.45",
+    "duckdb>=2.0",
+    "pandas>=3.1",
+    "pyarrow>=27",
+    "pyyaml>=6.0",
+    "requests>=2.34",
+    "secretstorage>=3.3",
+]
 
 [project.optional-dependencies]
 dev = [
@@ -34,7 +42,8 @@ select = ["E", "F", "W", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["--import-mode=importlib"]
+addopts = ["--import-mode=importlib", "-m", "not live"]
+markers = ["live: talks to the real data providers with the keys in the keyring; run with -m live"]
 
 [tool.pyright]
 venvPath = "."

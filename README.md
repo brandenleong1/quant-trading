@@ -10,6 +10,21 @@ pip install -e ".[dev]"
 pytest
 ```
 
+## Data
+
+Downloads run on the machine with the keys. Store them once in the OS keyring (KWallet or GNOME Keyring, through the
+Secret Service; on KDE Plasma, turn on the Secret Service in the KDE Wallet settings), then download:
+
+```sh
+secret-tool store --label="Alpaca paper key ID" service alpaca-paper name key-id
+secret-tool store --label="Alpaca paper secret" service alpaca-paper name secret
+secret-tool store --label="Tiingo API key" service tiingo name api-key
+python scripts/download_data.py
+```
+
+Each run adds a snapshot under `data/raw/`. Market data stays out of Git: this repository is public, and the providers'
+terms don't allow sharing it.
+
 ## Docs
 
 - [AGENTS.md](AGENTS.md): hard rules, commands, scope, and how changes are made
