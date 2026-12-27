@@ -13,7 +13,11 @@ def holder_returns(prices: pd.DataFrame) -> pd.Series:
 
     Counts splits and dividends. Has the same index as `prices`. A symbol's first row is NaN: it has no previous close.
     """
-    raise NotImplementedError
+
+    symbol_groups = prices.groupby("symbol")
+    yesterday = symbol_groups.shift(1)
+
+    return ((prices["close"] * prices["splitFactor"]) - yesterday["close"] + prices["divCash"]) / yesterday["close"]
 
 
 def unexplained_jumps(prices: pd.DataFrame, threshold: float, window_days: int) -> pd.DataFrame:
@@ -23,4 +27,11 @@ def unexplained_jumps(prices: pd.DataFrame, threshold: float, window_days: int) 
     previous `window_days` returns, not counting the return being judged. A row without that many returns before it is
     never flagged.
     """
-    raise NotImplementedError
+
+    returns = holder_returns(prices)
+
+    symbol_groups = returns.groupby(prices["symbol"])
+    yesterday = symbol_groups.shift(1)
+    rolling_std = yesterday.transform(lambda r: r.rolling(window_days).std())
+
+    return prices[returns.abs() > rolling_std * threshold]

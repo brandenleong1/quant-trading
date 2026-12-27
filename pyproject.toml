@@ -21,6 +21,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+    "pandas-stubs",
     "pytest>=9",
     "ruff>=0.8",
     "yapf>=0.43,<0.44",
