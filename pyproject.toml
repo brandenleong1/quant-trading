@@ -38,7 +38,6 @@ src = ["python", "scripts", "tests"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "Q"]
 
-# yapf formats the layout (.style.yapf) but leaves quotes alone, so ruff enforces them.
 [tool.ruff.lint.flake8-quotes]
 inline-quotes = "single"
 
