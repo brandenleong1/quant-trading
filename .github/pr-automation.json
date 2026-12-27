@@ -1,0 +1,50 @@
+{
+	"$schema": "./pr-automation.schema.json",
+	"title": {
+		"areas": [
+			"Data",
+			"Research",
+			"Backtest",
+			"Strategy",
+			"Risk",
+			"Execution",
+			"Experiment",
+			"Build",
+			"CI",
+			"Docs",
+			"Test",
+			"Deps"
+		],
+		"example": "[Data] Feature: Download Daily Bars for the Initial ETFs"
+	},
+	"testing": {
+		"localChecks": [
+			{
+				"name": "the test suite",
+				"match": "\\bpytest\\b"
+			}
+		]
+	},
+	"forbidden": {
+		"paths": [
+			"(^|/)\\.env$",
+			"\\.(pem|key|p12|pfx|keystore|jks)$",
+			"(^|/)id_(rsa|dsa|ecdsa|ed25519)$",
+			"^data/",
+			"^reports/"
+		],
+		"message": "look like credentials, private keys, or generated data. Never add them; rotate any keys that were pushed. Market data stays out of this public repository."
+	},
+	"rebuild": {
+		"enabled": false
+	},
+	"ruleset": {
+		"requiredChecks": [
+			"precommit",
+			"pr-policy"
+		]
+	},
+	"precommit": {
+		"runTests": false
+	}
+}

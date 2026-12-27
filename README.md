@@ -15,3 +15,4 @@ pytest
 - [AGENTS.md](AGENTS.md): hard rules, commands, scope, and how changes are made
 - [docs/layout.md](docs/layout.md): where things live, and the import rules between packages
 - [docs/style_guide.md](docs/style_guide.md): how code is structured, including the lookahead rules
+- [docs/pr_guidelines.md](docs/pr_guidelines.md): how to open, test, and merge a PR

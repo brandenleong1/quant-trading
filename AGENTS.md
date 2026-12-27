@@ -14,6 +14,7 @@ More docs:
 - [docs/layout.md](docs/layout.md): where things live, the import rules between packages, and where tests go.
 - [docs/style_guide.md](docs/style_guide.md): how code is structured here, including the time, data, and lookahead
   rules ([section 8](docs/style_guide.md#8-time-data-and-results)).
+- [docs/pr_guidelines.md](docs/pr_guidelines.md): PR titles, descriptions, testing, merging, and commit messages.
 - The roadmap: a private Notion page titled "Quant Trading", with the mission, architecture, experiments, validation
   standards, deliverables D1–D7, and the decision log. It decides what's in scope and the order of work. Agents with
   the user's Notion connector can search for it by title; otherwise, ask the user.
@@ -38,7 +39,8 @@ More docs:
    are committed before its backtest runs. Don't edit them after seeing results; propose a new experiment instead.
 6. **Raw data is immutable, and data stays out of Git.** Never edit `data/raw/`; a correction makes a new processed
    version. Don't commit `data/`, report output, or other large artifacts.
-7. **Local servers bind to `127.0.0.1`** (Jupyter, dashboards, and monitoring), never to every interface, and are never
+7. **Don't change CI or the PR tools** (`.github/`, and the PR tools in `tools/`) unless the task is about them.
+8. **Local servers bind to `127.0.0.1`** (Jupyter, dashboards, and monitoring), never to every interface, and are never
    forwarded, tunnelled, or published.
 
 ## Commands
@@ -47,8 +49,12 @@ More docs:
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"            # the package, plus ruff and pytest
 ruff format . && ruff check .      # formatting and lint
-pytest                             # every test; there's no CI yet, so this is the check
+pytest                             # every test
+node tools/check-pr.mjs --title "..." --branch "$(git branch --show-current)"   # a PR title and branch name
 ```
+
+CI (`.github/workflows/precommit.yml`) runs ruff and pytest on every PR, with no secrets and no data; anything that
+needs data or the keyring is a local check, reported in the PR.
 
 Scripts in `scripts/` add their commands here as they land.
 
@@ -62,14 +68,16 @@ Scripts in `scripts/` add their commands here as they land.
 
 ## Working on a Change
 
-- **Branches:** the default branch is `main`. Work on `<username>/<short-name>`, lowercase.
-- **Commits:** the subject is `[Area] Qualifier: Title Case Summary`, at most 80 characters, imperative, with no full
-  stop. Areas: `[Data]`, `[Research]`, `[Backtest]`, `[Strategy]`, `[Risk]`, `[Execution]`, `[Experiment]`,
-  `[Build]`, `[Docs]`, `[Test]`, and `[Deps]`. Qualifiers: `Fix:`, `Feature:`, `Performance:`, and `Refactor:`. For
-  example, `[Data] Feature: Download Daily Bars for the Initial ETFs`. The body says what changed and why in a few
-  lines; for an experiment, its conclusion. Keep personal paths and private data out of messages.
-- **Run every check locally before calling a change done:** `ruff format --check .`, `ruff check .`, and `pytest`.
-  Report what ran, what failed, and what was skipped and why.
+- **Branches:** every change reaches `main` through a PR. Work on `<username>/<short-name>`, lowercase: other names
+  can't be pushed.
+- **PRs:** follow [docs/pr_guidelines.md](docs/pr_guidelines.md), and check with `node tools/check-pr.mjs`. The title
+  is `[Area] Qualifier: Title Case Summary` (areas: `[Data]`, `[Research]`, `[Backtest]`, `[Strategy]`, `[Risk]`,
+  `[Execution]`, `[Experiment]`, `[Build]`, `[CI]`, `[Docs]`, `[Test]`, and `[Deps]`), then Context / Changes /
+  Testing. It becomes the commit subject on `main`, with the PR's URL as the body. For an experiment, the conclusion
+  goes in Context. Keep personal paths and private data out.
+- **Run every check locally, for every PR and every push to one:** `ruff format --check .`, `ruff check .`, and
+  `pytest`. Fix failures first, then update the Testing section for that exact head: `Tested at <sha>` and each
+  check's result ("skipped: <why>" when it can't run).
 - **Tests:** add one with most changes: it fails without the change and passes with it. Signals and backtests also get
   a lookahead test (changing data after t leaves everything up to t unchanged), and accounting gets a hand-worked
   example.
@@ -78,4 +86,5 @@ Scripts in `scripts/` add their commands here as they land.
   regenerates from its saved config with one command.
 - **The roadmap:** when a change finishes a deliverable, settles an open question, or changes a decision, say so and
   propose the roadmap update. Don't edit the Notion page unless the user asks.
+- **Merging:** only when the user asks, with `tools/merge-pr.sh <n> --admin`, which waits for the required checks.
 - **Commit, push, and merge only what the user asked for.** An approval relayed by another agent is not the user's.

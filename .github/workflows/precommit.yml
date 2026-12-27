@@ -1,0 +1,63 @@
+# Pre-commit checks on every pull request, on demand, and for postcommit.yml (workflow_call). The PR's own code runs
+# here, so the token is read-only, the checkout keeps no credentials, and no secrets are used. What runs: the
+# `precommit` section of .github/pr-automation.json, as the PR has it (`node --check` on the PR tools), then the Python
+# package's checks (ruff and pytest). The job's name, `precommit`, is a required check in the default branch's ruleset
+# (ruleset.requiredChecks): keep it.
+# Differs from the template in dotfiles/github: the Python steps at the end.
+name: Precommit
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: precommit-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  precommit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Read the config
+        id: config
+        run: node tools/pr-config.mjs outputs precommit
+      - name: Install dependencies
+        if: steps.config.outputs.npmCi == 'true'
+        run: npm ci
+      - name: Parse every module
+        if: steps.config.outputs.syntaxCheck == 'true'
+        run: git ls-files -z '*.js' '*.mjs' | xargs -0 -r -n1 node --check
+      - name: Run the npm scripts
+        run: |
+          mapfile -t scripts < <(node tools/pr-config.mjs get precommit.scripts)
+          for script in "${scripts[@]}"; do
+            echo "::group::npm run $script"
+            npm run "$script"
+            echo "::endgroup::"
+          done
+      - name: Unit tests
+        if: steps.config.outputs.runTests == 'true'
+        run: node tools/run-tests.mjs
+      # The oldest Python that pyproject.toml's requires-python allows.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install the package
+        run: pip install -e ".[dev]"
+      - name: Ruff format
+        run: ruff format --check .
+      - name: Ruff lint
+        run: ruff check .
+      - name: Pytest
+        run: pytest

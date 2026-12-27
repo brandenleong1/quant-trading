@@ -12,7 +12,9 @@ quant-trading/
   experiments/     # one NNN_name/ per experiment: its config, success criteria, and report
   config/          # YAML settings (development.yaml, paper.yaml, and risk_limits.yaml), never secrets
   tests/           # unit/, integration/, and backtest/
-  docs/            # this file and the style guide
+  docs/            # this file, the style guide, and the PR guidelines
+  .github/         # CI and PR policy: workflows, rulesets, the PR template, and pr-automation.json
+  tools/           # the PR tools (Node, no dependencies): check-pr, merge-pr, and github-setup
   cpp/             # deferred until a profile asks for it: include/, src/, and bindings/
   data/            # generated locally and gitignored: raw/, processed/, and features/
   reports/         # generated locally and gitignored
