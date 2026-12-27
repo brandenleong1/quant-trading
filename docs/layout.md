@@ -16,7 +16,7 @@ quant-trading/
   .github/         # CI and PR policy: workflows, rulesets, the PR template, and pr-automation.json
   tools/           # the PR tools (Node, no dependencies): check-pr, merge-pr, and github-setup
   cpp/             # deferred until a profile asks for it: include/, src/, and bindings/
-  data/            # generated locally and gitignored: raw/, processed/, and features/
+  data/            # generated locally and gitignored: raw/ snapshots, then processed/ and features/
   reports/         # generated locally and gitignored
 ```
 
@@ -24,7 +24,9 @@ quant-trading/
 
 ```
 python/quant/
-  data/            # providers, normalization, and storage
+  config.py        # settings from config/*.yaml, checked as they're read
+  credentials.py   # the providers' and broker's keys, from the OS keyring
+  data/            # daily.py (what to download), storage.py (raw snapshots), providers/ (alpaca, tiingo)
   research/        # statistics and signals over stored data
   strategies/      # data -> target positions
   risk/            # approves, constrains, or rejects targets and orders
@@ -32,6 +34,10 @@ python/quant/
   execution/       # the broker interface, the Alpaca adapter, order management, and reconciliation
   monitoring/      # metrics and alerts
 ```
+
+A raw snapshot is one download, as the provider returned it, and is never changed:
+`data/raw/<source>/<dataset>/<version>/`, with a Parquet file per table and a `manifest.json` (what was asked for, when,
+and each table's rows, dates, and SHA-256). The version is the retrieval time in UTC, so the newest sorts last.
 
 A paper session runs data → strategies → risk → execution: strategies say what they'd like to hold, risk decides what's
 allowed, and execution makes the broker's positions match.
@@ -45,13 +51,15 @@ Dependencies only point down, and the arrows never loop
 - **`strategies/` never imports `risk/`, `execution/`, or `backtest/`.** A strategy returns targets; it can't approve
   or place an order.
 - **`risk/` never imports `strategies/`.** It judges targets without knowing which strategy made them.
-- **Only `execution/alpaca_broker.py` imports `alpaca`.** Everything else uses the broker interface.
-- **Library code doesn't read `sys.argv`, the environment, or the keyring.** The entry points in `scripts/` and the
-  config loader do, and pass what they read in.
+- **Only `data/providers/alpaca.py` and `execution/alpaca_broker.py` import `alpaca`.** Everything else uses the
+  snapshots and the broker interface.
+- **Library code doesn't read `sys.argv`, the environment, or the keyring.** The entry points in `scripts/`,
+  `config.py`, and `credentials.py` do, and pass what they read in.
 
 ## Tests
 
 - **`tests/unit/`** mirrors the package path: `tests/unit/backtest/test_engine.py` tests `quant/backtest/engine.py`.
-- **`tests/integration/`** runs several packages together, or against a real service such as the Alpaca paper API.
+- **`tests/integration/`** runs several packages together, or against a real service. Tests marked `live` talk to the
+  real providers with the keys in the keyring, so they run only on the experiment machine (`pytest -m live`).
 - **`tests/backtest/`** holds the end-to-end backtest checks: no lookahead, accounting against hand-worked examples,
   and buy-and-hold matching the baselines.

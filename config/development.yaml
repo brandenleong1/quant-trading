@@ -1,3 +1,10 @@
 # Local research runs. Never put secrets here.
 data_dir: data
 universe: [SPY, QQQ, IWM, TLT, GLD]
+
+download:
+  alpaca:
+    start: 2016-01-01  # where Alpaca's history starts
+    feed: sip  # every exchange; "iex" is one exchange's share of the volume
+  tiingo:
+    start: 1993-01-01  # before SPY's first day; each symbol starts at its listing

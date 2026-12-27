@@ -51,12 +51,15 @@ pip install -e ".[dev]"            # the package, plus ruff and pytest
 ruff format . && ruff check .      # formatting and lint
 pytest                             # every test
 node tools/check-pr.mjs --title "..." --branch "$(git branch --show-current)"   # a PR title and branch name
+python scripts/download_data.py    # new raw snapshots from Alpaca and Tiingo (keys in the keyring)
+pytest -m live                     # the tests against the real providers (keys in the keyring)
 ```
 
 CI (`.github/workflows/precommit.yml`) runs ruff and pytest on every PR, with no secrets and no data; anything that
 needs data or the keyring is a local check, reported in the PR.
 
-Scripts in `scripts/` add their commands here as they land.
+Scripts in `scripts/` add their commands here as they land. Downloads and live tests need the keys, so they run on
+the experiment machine, not in CI or on a machine without a keyring.
 
 ## Scope
 
