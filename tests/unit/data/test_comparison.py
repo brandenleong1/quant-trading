@@ -57,6 +57,15 @@ def test_symbols_are_not_mixed_up() -> None:
     assert comparison['close_tiingo'].tolist() == comparison['close_alpaca'].tolist() == [44.0, 44.0, 600.0, 600.0]
 
 
+@pytest.mark.parametrize('duplicated', ['tiingo', 'alpaca'])
+def test_a_day_a_source_has_twice_is_an_error(duplicated: str) -> None:
+    """A join would otherwise pair up every combination, and quietly add rows."""
+    sources = {'tiingo': _tiingo('SPY', {'2024-01-02': 1.0}), 'alpaca': _alpaca('SPY', {'2024-01-02': 1.0})}
+    sources[duplicated] = pd.concat([sources[duplicated]] * 2)
+    with pytest.raises(pd.errors.MergeError):
+        compare_sources(sources['tiingo'], sources['alpaca'])
+
+
 def test_the_sources_are_not_changed() -> None:
     tiingo, alpaca = _tiingo('SPY', {'2024-01-02': 1.0}), _alpaca('SPY', {'2024-01-02': 1.0})
     originals = tiingo.copy(), alpaca.copy()
