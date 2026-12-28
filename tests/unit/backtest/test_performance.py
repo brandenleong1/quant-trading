@@ -26,11 +26,11 @@ def test_total_return_doubling_is_one() -> None:
 
 def test_annual_return_of_exactly_one_year_is_its_total() -> None:
     returns = _returns(*[0.001] * 252)
-    assert annual_return(returns) == pytest.approx(1.001**252 - 1)
+    assert annual_return(returns) == pytest.approx(1.001 ** 252 - 1)
 
 
 def test_annual_return_doubling_in_eight_years_is_about_nine_percent() -> None:
-    daily = 2**(1 / (8 * 252)) - 1
+    daily = 2 ** (1 / (8 * 252)) - 1
     assert annual_return(_returns(*[daily] * (8 * 252))) == pytest.approx(0.0905, abs = 0.0001)
 
 
