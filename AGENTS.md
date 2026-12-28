@@ -52,6 +52,7 @@ yapf -ir . && ruff check --fix .   # formatting, then lint and quotes
 pytest                             # every test
 node tools/check-pr.mjs --title "..." --branch "$(git branch --show-current)"   # a PR title and branch name
 python scripts/download_data.py    # new raw snapshots from Alpaca and Tiingo (keys in the keyring)
+python scripts/check_data.py       # the data quality report on the newest snapshots; fails on an unexplained row
 pytest -m live                     # the tests against the real providers (keys in the keyring)
 ```
 

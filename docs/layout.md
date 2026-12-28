@@ -10,7 +10,8 @@ quant-trading/
   python/quant/    # the library (below)
   scripts/         # entry points: download data, run a backtest, run a paper session, and build a report
   experiments/     # one NNN_name/ per experiment: its config, success criteria, and report
-  config/          # YAML settings (development.yaml, paper.yaml, and risk_limits.yaml), never secrets
+  config/          # YAML settings (development.yaml, paper.yaml, and risk_limits.yaml), never secrets, and
+                   # explained_rows.yaml: why each row the data checks flag is all right
   tests/           # unit/, integration/, and backtest/
   docs/            # this file, the style guide, and the PR guidelines
   .github/         # CI and PR policy: workflows, rulesets, the PR template, and pr-automation.json
@@ -27,7 +28,7 @@ python/quant/
   config.py        # settings from config/*.yaml, checked as they're read
   credentials.py   # the providers' and broker's keys, from the OS keyring
   data/            # daily.py (what to download), storage.py (raw snapshots), providers/ (alpaca, tiingo),
-                   # calendar.py (trading days), quality.py and comparison.py (checks)
+                   # calendar.py (trading days), quality.py and comparison.py (checks), quality_report.py
   research/        # statistics and signals over stored data
   strategies/      # data -> target positions
   risk/            # approves, constrains, or rejects targets and orders

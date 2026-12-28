@@ -8,3 +8,10 @@ download:
     feed: sip  # every exchange; "iex" is one exchange's share of the volume
   tiingo:
     start: 1993-01-01  # before SPY's first day; each symbol starts at its listing
+
+# What the data quality checks flag. Every flagged row needs a reason in explained_rows.yaml.
+quality:
+  jump_threshold: 6.0  # standard deviations of the previous returns
+  jump_window_days: 60
+  max_close_gap_usd: 0.50
+  max_volume_gap: 0.30  # fraction of the larger volume

@@ -1,0 +1,43 @@
+# Rows the data quality checks flag, looked into and found to be all right (python/quant/data/quality_report.py).
+# Add a row only once you know why it's flagged. The market events under "price jump" were matched from general
+# knowledge of the dates, not from a source, unless they say otherwise.
+
+price jump:
+  - {symbol: SPY, sessions: [1997-10-27], why: Asian financial crisis; US trading was halted early}
+  - {symbol: SPY, sessions: [2007-02-27], why: Shanghai sell-off and early subprime worries}
+  - {symbol: GLD, sessions: [2008-09-17], why: Rush to safety after Lehman's bankruptcy and the AIG rescue}
+  - {symbol: SPY, sessions: [2008-10-13], why: Governments announced bank rescues}
+  - {symbol: GLD, sessions: [2013-04-12, 2013-04-15], why: Gold crash}
+  - {symbol: TLT, sessions: [2016-11-09], why: Yields jumped the day after the US election}
+  - {symbol: SPY, sessions: [2018-02-05], why: Funds betting on low volatility collapsed ("Volmageddon")}
+  - {symbol: SPY, sessions: [2018-10-10], why: Rising rates and a technology sell-off}
+  - {symbol: IWM, sessions: [2020-03-09], why: COVID and an oil price war}
+  - {symbol: GLD, sessions: [2020-08-11], why: Gold fell from a record high as yields rose}
+  - {symbol: SPY, sessions: [2025-04-09], why: Tariff pause announced}
+  - {symbol: QQQ, sessions: [2025-04-09], why: Tariff pause announced}
+  - {symbol: GLD, sessions: [2026-01-30], why: Gold plunged after the Federal Reserve chair nomination}
+  - symbol: SPY
+    sessions: [2026-11-05]
+    why: A real move, checked in the data; both sources agree on the close, and QQQ and IWM fell too. Cause not looked up
+
+source gap:
+  - symbol: SPY
+    sessions: [2020-03-09, 2020-03-12, 2020-03-13, 2020-03-16, 2020-03-17, 2020-03-18, 2020-03-20, 2020-03-24, 2020-03-27]
+    why: >-
+      COVID crash. Tiingo has the official close (looked up for 2020-03-12 and 2020-03-18); Alpaca probably uses another
+      trade near the close
+  - symbol: GLD
+    sessions: [2020-03-12, 2020-03-16]
+    why: COVID crash, as for SPY
+  - symbol: IWM
+    sessions: [2020-02-28, 2020-03-16, 2020-03-18]
+    why: COVID crash, as for SPY
+  - symbol: SPY
+    sessions: [2020-06-30, 2020-08-31, 2020-09-30]
+    why: Month end, when the closing auction is large; probably the official close against another trade near it
+  - symbol: IWM
+    sessions: [2021-02-26]
+    why: Month end, as for SPY
+  - symbol: GLD
+    sessions: [2018-05-25, 2019-08-12]
+    why: Only the volumes differ, for an unknown reason; accepted because returns don't use volume
