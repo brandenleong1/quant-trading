@@ -1,7 +1,8 @@
 """Data quality checks on daily prices.
 
-Every function takes Tiingo's `prices` table: one row per symbol per day, with `symbol`, `date`, the unadjusted `close`,
-`splitFactor` (new shares per old share, usually 1.0), and `divCash` (dividend per share on its ex-date, usually 0.0).
+Every function takes Tiingo's `prices` table: one row per symbol per day, with `symbol`, `date` (a string labelling the
+session, `2024-07-01T00:00:00.000Z`), the unadjusted `open`, `high`, `low`, `close`, and `volume`, `splitFactor` (new
+shares per old share, usually 1.0), and `divCash` (dividend per share on its ex-date, usually 0.0).
 Each symbol's rows are together and in date order. None of them changes the table it's given.
 """
 
@@ -33,3 +34,24 @@ def unexplained_jumps(prices: pd.DataFrame, threshold: float, window_days: int) 
     previous_std = returns.groupby(prices['symbol']).transform(lambda r: r.shift(1).rolling(window_days).std())
 
     return prices[returns.abs() > previous_std * threshold]
+
+
+def session_problems(prices: pd.DataFrame, expected: pd.DatetimeIndex) -> pd.DataFrame:
+    """Days a symbol should have but doesn't, and days it has but shouldn't.
+
+    `expected` is every session of the period checked, as `quant.data.calendar.sessions` returns them. A symbol is
+    expected on each one from its own first row through the last of `expected`, so a table that stops early is caught.
+
+    Columns: `symbol`; `session`, a midnight timestamp without a time zone; and `problem`, which is 'missing' or
+    'unexpected' (a row on a day the market was closed). Ordered by symbol, then session. Empty when all is well.
+    """
+    raise NotImplementedError
+
+
+def impossible_bars(prices: pd.DataFrame) -> pd.DataFrame:
+    """The rows of `prices` that can't be true, whatever the market did.
+
+    In a possible row, `low` is above zero, `open` and `close` are between `low` and `high` (or equal to one of them),
+    and `volume` is above zero, since a day without trades has no prices. A row missing any of the five is impossible.
+    """
+    raise NotImplementedError

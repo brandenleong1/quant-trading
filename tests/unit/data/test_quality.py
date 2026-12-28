@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from quant.data.quality import holder_returns, unexplained_jumps
+from quant.data.quality import holder_returns, impossible_bars, session_problems, unexplained_jumps
 
 
 def _prices(symbol: str, closes: list[float], splits: dict | None = None, dividends: dict | None = None):
@@ -106,3 +106,128 @@ def test_the_table_is_returned_as_given_and_not_changed() -> None:
     flagged = unexplained_jumps(prices, threshold = 6, window_days = 20)
     pd.testing.assert_frame_equal(prices, original)
     pd.testing.assert_frame_equal(flagged, original.loc[[31]])
+
+
+# --- session_problems ---
+
+WEEK = pd.DatetimeIndex(['2024-07-01', '2024-07-02', '2024-07-03', '2024-07-05'])  # the 4th is a holiday
+
+
+def _on_days(symbol: str, days: list[str]) -> pd.DataFrame:
+    return pd.DataFrame({'symbol': symbol, 'date': [f'{day}T00:00:00.000Z' for day in days], 'close': 1.0})
+
+
+def _problems(prices: pd.DataFrame) -> list[tuple]:
+    found = session_problems(prices, WEEK)
+    return list(zip(found['symbol'], found['session'].dt.strftime('%Y-%m-%d'), found['problem'], strict = True))
+
+
+def test_a_complete_table_has_no_problems() -> None:
+    found = session_problems(_on_days('SPY', ['2024-07-01', '2024-07-02', '2024-07-03', '2024-07-05']), WEEK)
+    assert found.empty
+    assert found.columns.tolist() == ['symbol', 'session', 'problem']
+
+
+def test_a_gap_is_missing() -> None:
+    assert _problems(_on_days('SPY', ['2024-07-01', '2024-07-03', '2024-07-05'])) == [('SPY', '2024-07-02', 'missing')]
+
+
+def test_days_before_a_fund_existed_are_not_missing() -> None:
+    assert _problems(_on_days('GLD', ['2024-07-03', '2024-07-05'])) == []
+
+
+def test_a_table_that_stops_early_is_caught() -> None:
+    assert _problems(_on_days('SPY', ['2024-07-01', '2024-07-02', '2024-07-03'])) == [('SPY', '2024-07-05', 'missing')]
+
+
+def test_a_row_on_a_closed_day_is_unexpected() -> None:
+    days = ['2024-07-01', '2024-07-02', '2024-07-03', '2024-07-04', '2024-07-05']
+    assert _problems(_on_days('SPY', days)) == [('SPY', '2024-07-04', 'unexpected')]
+
+
+def test_each_symbol_is_checked_against_its_own_days() -> None:
+    """One symbol having a day doesn't hide that another lacks it."""
+    spy = _on_days('SPY', ['2024-07-01', '2024-07-02', '2024-07-05'])
+    gld = _on_days('GLD', ['2024-07-02', '2024-07-03', '2024-07-04'])
+    assert _problems(pd.concat([spy, gld], ignore_index = True)) == [
+        ('GLD', '2024-07-04', 'unexpected'),
+        ('GLD', '2024-07-05', 'missing'),
+        ('SPY', '2024-07-03', 'missing'),
+    ]
+
+
+# --- impossible_bars ---
+
+GOOD_BAR = {'symbol': 'SPY', 'open': 100.0, 'high': 103.0, 'low': 99.0, 'close': 102.0, 'volume': 1000.0}
+
+
+@pytest.mark.parametrize(
+    'change',
+    [
+        {},
+        {
+            'open': 99.0,
+            'close': 103.0
+        },  # opened at the low and closed at the high
+        {
+            'open': 5.0,
+            'high': 5.0,
+            'low': 5.0,
+            'close': 5.0
+        },  # never moved
+    ],
+)
+def test_a_possible_bar_is_not_flagged(change: dict) -> None:
+    assert impossible_bars(pd.DataFrame([GOOD_BAR | change])).empty
+
+
+@pytest.mark.parametrize(
+    'change',
+    [
+        {
+            'high': 98.0
+        },
+        {
+            'open': 104.0
+        },
+        {
+            'open': 98.0
+        },
+        {
+            'close': 104.0
+        },
+        {
+            'close': 98.0
+        },
+        {
+            'low': 0.0
+        },
+        {
+            'low': -1.0
+        },
+        {
+            'volume': 0.0
+        },
+        {
+            'volume': -5.0
+        },
+        {
+            'open': float('nan')
+        },
+        {
+            'high': float('nan')
+        },
+        {
+            'low': float('nan')
+        },
+        {
+            'close': float('nan')
+        },
+        {
+            'volume': float('nan')
+        },
+    ],
+)
+def test_an_impossible_bar_is_flagged_and_only_it(change: dict) -> None:
+    prices = pd.DataFrame([GOOD_BAR, GOOD_BAR | change, GOOD_BAR])
+    pd.testing.assert_frame_equal(impossible_bars(prices), prices.loc[[1]])
