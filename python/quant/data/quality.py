@@ -45,7 +45,23 @@ def session_problems(prices: pd.DataFrame, expected: pd.DatetimeIndex) -> pd.Dat
     Columns: `symbol`; `session`, a midnight timestamp without a time zone; and `problem`, which is 'missing' or
     'unexpected' (a row on a day the market was closed). Ordered by symbol, then session. Empty when all is well.
     """
-    raise NotImplementedError
+
+    sessions = pd.to_datetime(prices['date'].str[:10])
+    prices = prices.assign(session = sessions)[['symbol', 'session']]
+
+    symbol_groups = prices.groupby('symbol')
+    first_days = symbol_groups['session'].min()
+
+    all_days = pd.merge(first_days.index.to_frame(index = False), pd.DataFrame({'session': expected}), how = 'cross')
+    all_days = all_days[all_days['symbol'].map(first_days) <= all_days['session']]
+
+    merged = pd.merge(
+        prices, all_days, on = ['symbol', 'session'], how = 'outer', indicator = 'problem', validate = '1:1'
+    )
+    merged = merged[merged['problem'].isin({'left_only', 'right_only'})]
+    merged['problem'] = merged['problem'].map({'left_only': 'unexpected', 'right_only': 'missing'})
+
+    return merged
 
 
 def impossible_bars(prices: pd.DataFrame) -> pd.DataFrame:
@@ -54,4 +70,11 @@ def impossible_bars(prices: pd.DataFrame) -> pd.DataFrame:
     In a possible row, `low` is above zero, `open` and `close` are between `low` and `high` (or equal to one of them),
     and `volume` is above zero, since a day without trades has no prices. A row missing any of the five is impossible.
     """
-    raise NotImplementedError
+
+    is_missing = prices[['open', 'high', 'low', 'close', 'volume']].isna().any(axis = 1)
+    is_bad_volume = prices['volume'] <= 0
+    is_bad_low = prices['low'] <= 0
+    is_bad_open = ~prices['open'].between(prices['low'], prices['high'])  # Implicitly check high >= low
+    is_bad_close = ~prices['close'].between(prices['low'], prices['high'])
+
+    return prices[is_missing | is_bad_volume | is_bad_low | is_bad_open | is_bad_close]
