@@ -32,7 +32,7 @@ python/quant/
   research/        # statistics and signals over stored data
   strategies/      # data -> target positions
   risk/            # approves, constrains, or rejects targets and orders
-  backtest/        # simulates strategies under explicit costs and timing
+  backtest/        # simulates strategies under explicit costs and timing; performance.py measures the results
   execution/       # the broker interface, the Alpaca adapter, order management, and reconciliation
   monitoring/      # metrics and alerts
 ```
