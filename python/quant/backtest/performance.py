@@ -11,17 +11,20 @@ DAYS_PER_YEAR = 252
 
 def total_return(returns: pd.Series) -> float:
     """What was earned over the whole period, as a fraction of the starting money: 1.0 means it doubled."""
-    raise NotImplementedError
+
+    return (returns + 1).prod() - 1
 
 
 def annual_return(returns: pd.Series) -> float:
     """The steady yearly return that would have given the same total (the compound annual growth rate, CAGR)."""
-    raise NotImplementedError
+
+    return (total_return(returns) + 1) ** (DAYS_PER_YEAR / (len(returns))) - 1
 
 
 def annual_volatility(returns: pd.Series) -> float:
     """The standard deviation of the daily returns, scaled to a year."""
-    raise NotImplementedError
+
+    return returns.std() * (DAYS_PER_YEAR ** 0.5)
 
 
 def drawdowns(returns: pd.Series) -> pd.Series:
@@ -30,7 +33,11 @@ def drawdowns(returns: pd.Series) -> pd.Series:
     Zero at a new high and negative below it: -0.25 is 25% down. Has the same index as `returns`. The starting money
     counts as a high, so a loss on the first day is a drawdown.
     """
-    raise NotImplementedError
+
+    currs = (returns + 1).cumprod()
+    peaks = currs.cummax().clip(lower = 1)
+
+    return (currs - peaks) / peaks
 
 
 def sharpe_ratio(returns: pd.Series, annual_cash_rate: float) -> float:
@@ -39,4 +46,7 @@ def sharpe_ratio(returns: pd.Series, annual_cash_rate: float) -> float:
     The average is the plain mean of the daily returns times 252, not the compound rate. `annual_cash_rate` is what cash
     paid over the period, as a yearly fraction.
     """
-    raise NotImplementedError
+
+    avg_return = returns.mean() * DAYS_PER_YEAR
+
+    return (avg_return - annual_cash_rate) / annual_volatility(returns)
