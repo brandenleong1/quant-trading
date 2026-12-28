@@ -10,6 +10,8 @@ from pathlib import Path
 
 import yaml
 
+from quant.data.quality_report import QualityLimits
+
 FEEDS = ('sip', 'iex')
 _SYMBOL = re.compile(r'^[A-Z][A-Z.]{0,9}$')
 
@@ -35,6 +37,7 @@ class Settings:
     universe: tuple[str, ...]
     alpaca: AlpacaSettings
     tiingo: TiingoSettings
+    quality: QualityLimits
 
     def __post_init__(self) -> None:
         if not self.universe:
@@ -63,6 +66,7 @@ def _parse(document: dict, root: Path) -> Settings:
     download = _value(document, 'download', dict)
     alpaca = _value(download, 'alpaca', dict, at = 'download.')
     tiingo = _value(download, 'tiingo', dict, at = 'download.')
+    quality = _value(document, 'quality', dict)
     return Settings(
         data_dir = root / _value(document, 'data_dir', str),
         universe = tuple(_value(document, 'universe', list)),
@@ -71,6 +75,12 @@ def _parse(document: dict, root: Path) -> Settings:
             feed = _value(alpaca, 'feed', str, at = 'download.alpaca.'),
         ),
         tiingo = TiingoSettings(start = _value(tiingo, 'start', date, at = 'download.tiingo.')),
+        quality = QualityLimits(
+            jump_threshold = _value(quality, 'jump_threshold', float, at = 'quality.'),
+            jump_window_days = _value(quality, 'jump_window_days', int, at = 'quality.'),
+            max_close_gap_usd = _value(quality, 'max_close_gap_usd', float, at = 'quality.'),
+            max_volume_gap = _value(quality, 'max_volume_gap', float, at = 'quality.'),
+        ),
     )
 
 
