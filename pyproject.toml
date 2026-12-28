@@ -12,6 +12,7 @@ requires-python = ">=3.12"
 dependencies = [
     "alpaca-py>=0.45",
     "duckdb>=2.0",
+    "exchange-calendars>=4.13",
     "pandas>=3.1",
     "pyarrow>=27",
     "pyyaml>=6.0",
