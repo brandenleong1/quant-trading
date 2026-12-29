@@ -21,4 +21,8 @@ python scripts/run_baselines.py    # writes reports/001/
 
 ## Conclusion
 
-Not run yet.
+From 2004-2026, holding just SPY earned a yearly return of 10.7%, and equal weight earned 10.0% but for less volatility (12.6% < 18.9%), lower worst drawdown (-31.9% > -55.2%), and better Sharpe ratio (0.67 > 0.53). The mix is less risky because TLT and GLD are relatively uncorrelated with individual funds, so they hold up when stocks fall. The three stock funds correlate at 0.82-0.92, so they add little protection when one of them falls.
+
+This does not prove that spreading across multiple funds is generally better. We picked these funds in 2026 knowing that they did well after the fact. The Sharpe ratio also contains some uncertainty, about ±0.2, which is more than the gap we saw experimentally. It also costs money to move funds around frequently, and also is taxed higher.
+
+We should aim to beat both the yearly return of holding SPY (10.7%) and the Sharpe ratio from balancing (0.67) for the next metric.

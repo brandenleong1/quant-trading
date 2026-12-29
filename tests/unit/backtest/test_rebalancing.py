@@ -76,3 +76,35 @@ def test_a_weight_for_an_unknown_fund_is_an_error() -> None:
     """Dropping it would quietly leave part of the money out."""
     with pytest.raises(KeyError):
         portfolio_returns(_returns([0.10], [0.00]), pd.Series({'A': 0.5, 'C': 0.5}), NEVER)
+
+
+@pytest.mark.parametrize(
+    'weights',
+    [
+        {
+            'A': 0.5,
+            'B': 0.4
+        },  # a tenth of the money is nowhere
+        {
+            'A': 0.6,
+            'B': 0.6
+        },  # more than there is
+        {
+            'A': 1.5,
+            'B': -0.5
+        },  # adds up to 1, but bets against B
+        {
+            'A': 1.0,
+            'B': float('nan')
+        },
+    ],
+)
+def test_impossible_weights_are_an_error(weights: dict[str, float]) -> None:
+    with pytest.raises(ValueError, match = 'weights'):
+        portfolio_returns(_returns([0.10], [0.00]), pd.Series(weights), NEVER)
+
+
+def test_weights_may_miss_one_by_a_rounding_error() -> None:
+    tenths = pd.Series(0.1, index = list('ABCDEFGHIJ'))  # adds up to 0.9999999999999999
+    returns = pd.DataFrame(0.02, index = DAYS[:1], columns = tenths.index)
+    assert portfolio_returns(returns, tenths, NEVER).tolist() == pytest.approx([0.02])

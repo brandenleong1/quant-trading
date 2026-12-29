@@ -13,8 +13,8 @@ def portfolio_returns(returns: pd.DataFrame, weights: pd.Series, rebalance_days:
     so a rebalance first matters the session after.
 
     Has the same index as `returns`. Raises KeyError when `weights` lists a fund that `returns` doesn't have, ValueError
-    when `weights` contains any non-negative entries or doesn't sum to 1, and ValueError when a listed fund's return is
-    missing, as before the fund existed.
+    when `weights` contains any negative or NaN entries, or doesn't sum to 1, and ValueError when a listed fund's return
+    is missing, as before the fund existed.
     """
 
     if not np.isclose(weights.sum(), 1.0):
