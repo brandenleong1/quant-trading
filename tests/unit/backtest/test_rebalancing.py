@@ -60,3 +60,19 @@ def test_later_returns_do_not_change_earlier_ones() -> None:
 def test_a_missing_return_is_an_error() -> None:
     with pytest.raises(ValueError):
         portfolio_returns(_returns([0.01, 0.01], [float('nan'), 0.01]), HALF_EACH, NEVER)
+
+
+def test_a_fund_without_a_weight_is_not_held() -> None:
+    result = portfolio_returns(_returns([0.10, 0.20], [0.50, 0.50]), pd.Series({'A': 1.0}), DAYS[:1])
+    assert result.tolist() == pytest.approx([0.10, 0.20])
+
+
+def test_a_missing_return_of_a_fund_not_held_does_not_matter() -> None:
+    result = portfolio_returns(_returns([0.10], [float('nan')]), pd.Series({'A': 1.0}), NEVER)
+    assert result.tolist() == pytest.approx([0.10])
+
+
+def test_a_weight_for_an_unknown_fund_is_an_error() -> None:
+    """Dropping it would quietly leave part of the money out."""
+    with pytest.raises(KeyError):
+        portfolio_returns(_returns([0.10], [0.00]), pd.Series({'A': 0.5, 'C': 0.5}), NEVER)
