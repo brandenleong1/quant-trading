@@ -8,6 +8,9 @@ download:
     feed: sip  # every exchange; "iex" is one exchange's share of the volume
   tiingo:
     start: 1993-01-01  # before SPY's first day; each symbol starts at its listing
+  fred:
+    series: DGS3MO  # the 3-month US Treasury yield, for what cash earned
+    start: 1993-01-01
 
 # What the data quality checks flag. Every flagged row needs a reason in explained_rows.yaml.
 quality:

@@ -27,12 +27,13 @@ quant-trading/
 python/quant/
   config.py        # settings from config/*.yaml, checked as they're read
   credentials.py   # the providers' and broker's keys, from the OS keyring
-  data/            # daily.py (what to download), storage.py (raw snapshots), providers/ (alpaca, tiingo),
-                   # calendar.py (trading days), quality.py and comparison.py (checks), quality_report.py
+  data/            # daily.py (what to download), storage.py (raw snapshots), providers/ (alpaca, tiingo, fred),
+                   # calendar.py (trading days), quality.py and comparison.py (checks), quality_report.py,
+                   # cash.py (what cash earned)
   research/        # statistics and signals over stored data
   strategies/      # data -> target positions
   risk/            # approves, constrains, or rejects targets and orders
-  backtest/        # simulates strategies under explicit costs and timing
+  backtest/        # simulates strategies under explicit costs and timing; performance.py measures the results
   execution/       # the broker interface, the Alpaca adapter, order management, and reconciliation
   monitoring/      # metrics and alerts
 ```

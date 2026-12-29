@@ -5,6 +5,7 @@ moment the day began in New York, in UTC: `2024-07-01 04:00:00+00:00` in summer,
 session: the New York calendar day. Neither function changes the tables it's given.
 """
 
+import numpy as np
 import pandas as pd
 
 
@@ -54,9 +55,11 @@ def disagreements(comparison: pd.DataFrame, max_close_gap_usd: float, max_volume
     max_volume = volumes.max(axis = 1)
     min_volume = volumes.min(axis = 1)
 
-    eps = 1e-9
+    def greater_than(a: pd.Series, b: float) -> pd.Series:
+        return (a > b) & ~np.isclose(a, b)
 
-    close_gap_too_large = (comparison['close_tiingo'] - comparison['close_alpaca']).abs() - max_close_gap_usd > eps
-    volume_gap_too_large = (max_volume - min_volume) / max_volume - max_volume_gap > eps
+    close_gap_too_large = greater_than((comparison['close_tiingo'] - comparison['close_alpaca']).abs(),
+                                       max_close_gap_usd)
+    volume_gap_too_large = greater_than((max_volume - min_volume) / max_volume, max_volume_gap)
 
     return comparison[close_gap_too_large | volume_gap_too_large]

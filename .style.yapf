@@ -2,6 +2,7 @@
 based_on_style = pep8
 column_limit = 120
 spaces_around_default_or_named_assign = true
+spaces_around_power_operator = true
 dedent_closing_brackets = true
 coalesce_brackets = true
 split_before_first_argument = true

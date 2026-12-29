@@ -90,3 +90,12 @@ def test_summarize_reports_times_in_utc_whatever_the_machines_zone(tmp_path, mon
     directory = storage.write_snapshot(_snapshot(), tmp_path, RETRIEVED_AT)
     summary = storage.summarize(directory / 'raw.parquet', 'timestamp')
     assert str(summary.loc[summary['symbol'] == 'SPY', 'first'].iloc[0]) == '2026-01-02 05:00:00+00:00'
+
+
+def test_find_snapshot_takes_a_version_or_latest(tmp_path) -> None:
+    older = storage.write_snapshot(_snapshot(), tmp_path, RETRIEVED_AT)
+    newer = storage.write_snapshot(_snapshot(), tmp_path, RETRIEVED_AT.replace(day = 28))
+    assert storage.find_snapshot(tmp_path, 'alpaca', 'daily', older.name) == older
+    assert storage.find_snapshot(tmp_path, 'alpaca', 'daily', 'latest') == newer
+    with pytest.raises(FileNotFoundError, match = '20200101T000000Z'):
+        storage.find_snapshot(tmp_path, 'alpaca', 'daily', '20200101T000000Z')

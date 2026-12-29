@@ -73,6 +73,16 @@ def latest_snapshot(raw_dir: Path, source: str, dataset: str) -> Path:
     return versions[-1]
 
 
+def find_snapshot(raw_dir: Path, source: str, dataset: str, version: str) -> Path:
+    """The snapshot directory of one version of `source`'s `dataset`, or of the newest when `version` is 'latest'."""
+    if version == 'latest':
+        return latest_snapshot(raw_dir, source, dataset)
+    directory = raw_dir / source / dataset / version
+    if not directory.is_dir():
+        raise FileNotFoundError(f'no snapshot {directory}')
+    return directory
+
+
 def summarize(table_path: Path, time_column: str) -> pd.DataFrame:
     """Rows, and the first and last times, per symbol of a stored table, read back through DuckDB."""
     if not _COLUMN_NAME.match(time_column):

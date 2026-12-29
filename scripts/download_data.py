@@ -1,10 +1,10 @@
-"""Downloads daily bars for the configured universe into new raw snapshots, then reads each back through DuckDB.
+"""Downloads daily prices and the cash rate into new raw snapshots, then reads each back through DuckDB.
 
-    python scripts/download_data.py                     # Alpaca and Tiingo, with config/development.yaml
+    python scripts/download_data.py                     # every source, with config/development.yaml
     python scripts/download_data.py --source alpaca     # one source
 
-Needs the providers' keys in the OS keyring (python/quant/credentials.py says which), and asks only for days that have
-ended in New York. Each run adds a snapshot under data/raw/<source>/daily/; none is ever overwritten.
+Alpaca and Tiingo need their keys in the OS keyring (python/quant/credentials.py says which); FRED needs none. Asks only
+for days that have ended in New York. Each run adds a snapshot under data/raw/<source>/daily/; none is ever overwritten.
 """
 
 import argparse
@@ -12,13 +12,15 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+import requests
+
 from quant import config, credentials
 from quant.data import storage
 from quant.data.daily import DailyRequest, last_full_day
-from quant.data.providers import alpaca, tiingo
+from quant.data.providers import alpaca, fred, tiingo
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('alpaca', 'tiingo')
+SOURCES = ('alpaca', 'tiingo', 'fred')
 
 
 def main() -> None:
@@ -48,6 +50,10 @@ def _download(source: str, settings: config.Settings, through) -> storage.Snapsh
         keys = credentials.alpaca_paper_credentials()
         request = DailyRequest(settings.universe, settings.alpaca.start, through)
         return alpaca.daily_bars(alpaca.connect(keys.key_id, keys.secret_key), request, settings.alpaca.feed)
+    if source == 'fred':
+        return fred.daily_rates(
+            requests.Session(), DailyRequest((settings.fred.series, ), settings.fred.start, through)
+        )
     request = DailyRequest(settings.universe, settings.tiingo.start, through)
     return tiingo.daily_prices(tiingo.connect(credentials.tiingo_api_key()), request)
 
