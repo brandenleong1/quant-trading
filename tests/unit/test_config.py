@@ -15,6 +15,9 @@ download:
     feed: sip
   tiingo:
     start: 1993-01-01
+  fred:
+    series: DGS3MO
+    start: 1993-01-01
 quality:
   jump_threshold: 6.0
   jump_window_days: 60
@@ -37,6 +40,7 @@ def test_load_settings_reads_and_types_every_field(tmp_path) -> None:
     assert settings.alpaca.start == date(2016, 1, 1)
     assert settings.alpaca.feed == 'sip'
     assert settings.tiingo.start == date(1993, 1, 1)
+    assert (settings.fred.series, settings.fred.start) == ('DGS3MO', date(1993, 1, 1))
     assert settings.quality == QualityLimits(6.0, 60, 0.50, 0.30)
 
 

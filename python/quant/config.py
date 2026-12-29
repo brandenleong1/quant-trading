@@ -32,11 +32,18 @@ class TiingoSettings:
 
 
 @dataclass(frozen = True)
+class FredSettings:
+    series: str
+    start: date
+
+
+@dataclass(frozen = True)
 class Settings:
     data_dir: Path
     universe: tuple[str, ...]
     alpaca: AlpacaSettings
     tiingo: TiingoSettings
+    fred: FredSettings
     quality: QualityLimits
 
     def __post_init__(self) -> None:
@@ -66,6 +73,7 @@ def _parse(document: dict, root: Path) -> Settings:
     download = _value(document, 'download', dict)
     alpaca = _value(download, 'alpaca', dict, at = 'download.')
     tiingo = _value(download, 'tiingo', dict, at = 'download.')
+    fred = _value(download, 'fred', dict, at = 'download.')
     quality = _value(document, 'quality', dict)
     return Settings(
         data_dir = root / _value(document, 'data_dir', str),
@@ -75,6 +83,10 @@ def _parse(document: dict, root: Path) -> Settings:
             feed = _value(alpaca, 'feed', str, at = 'download.alpaca.'),
         ),
         tiingo = TiingoSettings(start = _value(tiingo, 'start', date, at = 'download.tiingo.')),
+        fred = FredSettings(
+            series = _value(fred, 'series', str, at = 'download.fred.'),
+            start = _value(fred, 'start', date, at = 'download.fred.'),
+        ),
         quality = QualityLimits(
             jump_threshold = _value(quality, 'jump_threshold', float, at = 'quality.'),
             jump_window_days = _value(quality, 'jump_window_days', int, at = 'quality.'),

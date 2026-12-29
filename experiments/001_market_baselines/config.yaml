@@ -1,0 +1,7 @@
+# Experiment 001: market baselines. Run with: python scripts/run_baselines.py
+snapshots:  # a version under data/raw/<source>/daily/, or "latest"
+  tiingo: 20261227T040333Z
+  fred: latest  # pin this to a version after the first download
+funds: [SPY, QQQ, IWM, TLT, GLD]
+start: 2004-11-18  # GLD's first session: the money goes in at this close
+correlation_window_days: 252
